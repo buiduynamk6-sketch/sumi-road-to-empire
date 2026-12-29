@@ -70,7 +70,7 @@ function makeTable(id,x,z) {
     group.add(chair);
     seats.push(new THREE.Vector3(x+sx,0,z+sz));
   });
-  const label=textSprite(`Bàn ${id}`,{size:42,pad:16}); label.position.set(0,2.15,0); label.scale.multiplyScalar(.72); group.add(label);
+  const label=textSprite(`Bàn ${id}`,{size:42,pad:16}); label.position.set(0,2.15,0); label.scale.multiplyScalar(1.05); group.add(label);
   return { id, pos:new THREE.Vector3(x,0,z), seats, group, light, coals, state:'empty', customer:null, order:null, timer:0, patience:100 };
 }
 
@@ -143,8 +143,8 @@ export function buildWorld(scene) {
   const hood=box(7.6,.5,1.7,0x59636e,0,3.35,0,.4); kitchen.add(hood);
   kitchen.add(cyl(.42,.42,1.8,0x59636e,0,4.35,0,18));
   world.add(kitchen);
-  const kitchenLabel=textSprite('BẾP SUMI',{size:46}); kitchenLabel.position.set(5.6,2.45,-6.2); world.add(kitchenLabel);
-  const counterLabel=textSprite('QUẦY THU NGÂN',{size:42}); counterLabel.position.set(-5.2,2.25,-6.1); world.add(counterLabel);
+  const kitchenLabel=textSprite('BẾP SUMI',{size:58}); kitchenLabel.position.set(5.6,2.45,-6.2); world.add(kitchenLabel);
+  const counterLabel=textSprite('QUẦY THU NGÂN',{size:54}); counterLabel.position.set(-5.2,2.25,-6.1); world.add(counterLabel);
   // Cold storage / inspection points
   const fridge=box(2.2,3.2,1.2,0xc7d2d8,10,1.6,-6.9,.35); world.add(fridge);
   world.add(box(.08,2.5,.08,0x59636e,10,1.6,-6.25));
@@ -255,7 +255,7 @@ export function makeMarker(text,color='#ffd28a'){
   const g=new THREE.Group();
   const ring=new THREE.Mesh(new THREE.TorusGeometry(.72,.055,10,36),new THREE.MeshBasicMaterial({color:0xffb84d,transparent:true,opacity:.95}));
   ring.rotation.x=Math.PI/2; ring.position.y=.08; g.add(ring);
-  const label=textSprite(text,{size:44,color}); label.position.y=2.65; g.add(label);
+  const label=textSprite(text,{size:58,color}); label.position.y=2.85; g.add(label);
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(.09,.28,2.2,14,1,true),new THREE.MeshBasicMaterial({color:0xffcf87,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide}));
   beam.position.y=1.25; g.add(beam);
   g.userData.ring=ring;

@@ -18,7 +18,7 @@ const customers=[]; // {char,table,stage,timer,party,item,patience}
 const kitchenQueue=[]; // {tableId,item,timer,ready}
 const npcs={};
 let markers=[]; let interactables=[];
-let camYaw=0, camPitch=.55, camDist=16;
+let camYaw=0, camPitch=.42, camDist=11.5;
 const keys={}; const joy={x:0,y:0,active:false};
 let touchRun=false;
 
@@ -30,22 +30,22 @@ renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.12;
+renderer.toneMappingExposure=1.3;
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x0d1626);
-scene.fog=new THREE.Fog(0x0d1626,42,95);
-const camera=new THREE.PerspectiveCamera(50,1,.1,220);
+scene.background=new THREE.Color(0x182842);
+scene.fog=new THREE.Fog(0x182842,58,125);
+const camera=new THREE.PerspectiveCamera(55,1,.1,220);
 
-scene.add(new THREE.HemisphereLight(0x8fb4e8,0x3a2a1c,.95));
-const moonLight=new THREE.DirectionalLight(0xbcd4ff,1.15);
+scene.add(new THREE.HemisphereLight(0xbdd6ff,0x5a4030,1.35));
+const moonLight=new THREE.DirectionalLight(0xd6e6ff,1.7);
 moonLight.position.set(18,30,12); moonLight.castShadow=true;
 moonLight.shadow.mapSize.set(1024,1024);
 moonLight.shadow.camera.left=-30; moonLight.shadow.camera.right=30;
 moonLight.shadow.camera.top=30; moonLight.shadow.camera.bottom=-30;
 moonLight.shadow.bias=-.0004;
 scene.add(moonLight);
-const warm=new THREE.PointLight(0xff9a3d,55,34,1.55); warm.position.set(0,4.6,0); scene.add(warm);
-const streetLight=new THREE.PointLight(0xffc978,26,30,1.6); streetLight.position.set(0,6,11); scene.add(streetLight);
+const warm=new THREE.PointLight(0xffa64d,95,38,1.45); warm.position.set(0,4.6,0); scene.add(warm);
+const streetLight=new THREE.PointLight(0xffd28a,48,34,1.5); streetLight.position.set(0,6,11); scene.add(streetLight);
 // Stars
 {
   const n=700,pos=new Float32Array(n*3);
@@ -642,11 +642,11 @@ canvas.addEventListener('pointerdown',e=>{dragging=true;lastPX=e.clientX;lastPY=
 canvas.addEventListener('pointermove',e=>{
   if(!dragging)return;
   camYaw-=(e.clientX-lastPX)*.006;
-  camPitch=clamp(camPitch+(e.clientY-lastPY)*.004,.28,1.15);
+  camPitch=clamp(camPitch+(e.clientY-lastPY)*.004,.2,.95);
   lastPX=e.clientX;lastPY=e.clientY;
 });
 canvas.addEventListener('pointerup',()=>dragging=false);
-canvas.addEventListener('wheel',e=>{camDist=clamp(camDist+e.deltaY*.02,10,26);},{passive:true});
+canvas.addEventListener('wheel',e=>{camDist=clamp(camDist+e.deltaY*.02,7.5,20);},{passive:true});
 
 const joyEl=$('joystick'),stick=$('stick');
 let joyPointer=null;
@@ -665,7 +665,7 @@ function updateJoy(e){
 $('touch-interact').onclick=()=>{if(dialogueOpen)nextLine();else tryInteract();};
 $('touch-run').addEventListener('pointerdown',()=>touchRun=true);
 $('touch-run').addEventListener('pointerup',()=>touchRun=false);
-$('touch-camera').onclick=()=>{camYaw=0;camPitch=.55;camDist=16;toast('Camera đã về góc nhìn quán.');};
+$('touch-camera').onclick=()=>{camYaw=0;camPitch=.42;camDist=11.5;toast('Camera đã về góc nhìn quán.');};
 
 async function tryInteract(){
   const it=nearestInteractable();
@@ -755,7 +755,7 @@ $('btn-save').onclick=()=>save(true);
 $('btn-sound').onclick=()=>{state.sound=!state.sound;toast(state.sound?'Đã bật tiếng.':'Đã tắt tiếng.');save();};
 $('btn-pause').onclick=()=>{paused=!paused;toast(paused?'Đã tạm dừng. Bấm Ⅱ để chơi tiếp.':'Chơi tiếp nào.');};
 
-camera.position.set(player.pos.x,10.5,player.pos.z+14);
+camera.position.set(player.pos.x,7.2,player.pos.z+10.5);
 camera.lookAt(player.pos.x,1.7,player.pos.z-1.2);
 let last=performance.now(), autosaveT=0;
 function loop(now){

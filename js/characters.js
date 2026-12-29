@@ -6,15 +6,15 @@ function part(geo,color,x=0,y=0,z=0){
   const m=new THREE.Mesh(geo,mat(color)); m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; return m;
 }
 function nameSprite(text,color='#fff7e8'){
-  const c=document.createElement('canvas'); c.width=360; c.height=92;
+  const c=document.createElement('canvas'); c.width=480; c.height=120;
   const g=c.getContext('2d');
-  g.fillStyle='rgba(12,10,10,.78)'; g.beginPath(); g.roundRect(8,10,344,70,34); g.fill();
-  g.strokeStyle='rgba(255,210,138,.65)'; g.lineWidth=3; g.stroke();
-  g.font='900 52px system-ui,sans-serif'; g.fillStyle=color; g.textAlign='center'; g.textBaseline='middle';
-  g.fillText(text,180,47);
+  g.fillStyle='rgba(10,8,8,.92)'; g.beginPath(); g.roundRect(8,12,464,94,46); g.fill();
+  g.strokeStyle='rgba(255,210,138,.95)'; g.lineWidth=5; g.stroke();
+  g.font='900 66px system-ui,sans-serif'; g.fillStyle=color; g.textAlign='center'; g.textBaseline='middle';
+  g.fillText(text,240,62);
   const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace;
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
-  sp.scale.set(2.35,.6,1); sp.position.y=2.5;
+  sp.scale.set(2.75,.69,1); sp.position.y=2.58;
   return sp;
 }
 function bubbleSprite(text){
@@ -29,13 +29,13 @@ function bubbleSprite(text){
   lines.slice(0,2).forEach((l,i)=>g.fillText(l,260,lines.length>1?42+i*42:64));
   const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace;
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
-  sp.scale.set(2.6,.75,1); sp.position.y=2.95;
+  sp.scale.set(3.3,.95,1); sp.position.y=3.15;
   return sp;
 }
 
 export function makeCharacter(id, { label=true } = {}) {
   const def = CHARACTERS[id] || CHARACTERS.nam;
-  const g=new THREE.Group();
+  const g=new THREE.Group(); g.scale.setScalar(1.16);
   const bulky=def.bulky?1.18:1;
   // Legs (pivot at hip)
   const legGeo=new THREE.CapsuleGeometry(.14*bulky,.52,5,10);
