@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>SUMI: The Road to Empire — First Playable</title>
+<meta name="description" content="Game mô phỏng kinh doanh cốt truyện: cùng Nam xây dựng SUMI YAKINIKU từ mặt bằng đầu tiên ở Chiềng Sinh, Sơn La.">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{"imports":{"three":"./vendor/three.module.js"}}
+</script>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="vignette"></div>
+
+<header id="hud" class="hidden">
+  <div class="brand"><span class="seal">炭</span><div><strong>SUMI</strong><small>THE ROAD TO EMPIRE</small></div></div>
+  <div class="stats">
+    <div><small>Ngày</small><b id="stat-day">1</b></div>
+    <div><small>Tiền mặt</small><b id="stat-money">700 tr</b></div>
+    <div><small>Uy tín</small><b id="stat-rep">50</b></div>
+    <div><small>Thịt trong kho</small><b id="stat-stock">0 kg</b></div>
+  </div>
+  <div class="hud-actions">
+    <button id="btn-dashboard" type="button">Quản lý</button>
+    <button id="btn-save" type="button">Lưu</button>
+    <button id="btn-sound" type="button" aria-label="Bật tắt tiếng">♪</button>
+    <button id="btn-pause" type="button" aria-label="Tạm dừng">Ⅱ</button>
+  </div>
+</header>
+
+<section id="quest" class="hidden">
+  <small id="quest-chapter">Chương 1 · Giấc mơ chưa thành hình</small>
+  <strong id="quest-title">Tìm mặt bằng</strong>
+  <p id="quest-text">Nói chuyện với chú Sơn trước căn nhà cho thuê.</p>
+  <div id="quest-progress"></div>
+</section>
+
+<div id="toast" role="status"></div>
+<div id="interact-prompt" class="hidden"><kbd>E</kbd><span id="interact-text">Tương tác</span></div>
+<div id="carry" class="hidden">Đang bưng: <b id="carry-text"></b></div>
+
+<section id="dialogue" class="hidden" aria-live="polite">
+  <div id="dialogue-avatar">N</div>
+  <div class="dialogue-body">
+    <strong id="dialogue-name">Nam</strong>
+    <p id="dialogue-text"></p>
+    <div id="dialogue-choices"></div>
+    <button id="dialogue-next" type="button">Tiếp tục ▸</button>
+  </div>
+</section>
+
+<section id="dashboard" class="hidden" aria-label="Bảng quản lý SUMI">
+  <div class="panel-head">
+    <div><small>SUMI MANAGEMENT</small><h2>Bảng quản lý quán</h2></div>
+    <button id="dashboard-close" type="button" aria-label="Đóng">×</button>
+  </div>
+  <div class="dash-grid">
+    <article><small>Tiền mặt</small><strong id="dash-money">—</strong><span id="dash-profit">Lãi ca: 0</span></article>
+    <article><small>Doanh thu ca</small><strong id="dash-revenue">0</strong><span id="dash-guests">0 lượt khách</span></article>
+    <article><small>Kho thịt</small><strong id="dash-stock">0 kg</strong><span>Food cost mục tiêu 30–32%</span></article>
+    <article><small>Uy tín</small><strong id="dash-rep">50/100</strong><span id="dash-satisfaction">Hài lòng: —</span></article>
+  </div>
+  <h3>Thực đơn và giá bán</h3>
+  <div id="menu-list"></div>
+  <h3>Nhân viên</h3>
+  <div id="staff-list"></div>
+  <div class="dash-actions">
+    <button id="btn-restock" type="button">Nhập thêm 20 kg thịt · 6.000.000đ</button>
+    <button id="btn-marketing" type="button">Chạy quảng cáo địa phương · 3.000.000đ</button>
+    <button id="btn-end-day" type="button">Kết ca / qua ngày</button>
+  </div>
+  <p class="note">Mọi con số trong game là hư cấu phục vụ gameplay, tách biệt với tài chính thật của Nam.</p>
+</section>
+
+<section id="report" class="hidden">
+  <small>BÁO CÁO CUỐI CA</small>
+  <h2 id="report-title">Ngày 1 khép lại</h2>
+  <div id="report-lines"></div>
+  <div id="report-choices"></div>
+</section>
+
+<div id="touch" class="hidden">
+  <div id="joystick"><div id="stick"></div></div>
+  <div class="touch-buttons">
+    <button id="touch-interact" type="button">Dùng</button>
+    <button id="touch-run" type="button">Chạy</button>
+    <button id="touch-camera" type="button">Camera</button>
+  </div>
+</div>
+
+<main id="menu">
+  <div class="menu-card">
+    <div class="menu-seal">炭</div>
+    <p class="eyebrow">CHIỀNG SINH · SƠN LA · MỘT GIẤC MƠ BẮT ĐẦU</p>
+    <h1>SUMI</h1>
+    <h2>THE ROAD TO EMPIRE</h2>
+    <p class="tagline">Từ một mặt bằng trống, xây quán nướng đầu tiên bằng tiền, uy tín và những người ở lại bên mày.</p>
+    <div class="menu-actions">
+      <button id="btn-continue" type="button" class="primary">Chơi tiếp</button>
+      <button id="btn-new" type="button">Bắt đầu hành trình mới</button>
+      <button id="btn-how" type="button">Cách chơi</button>
+    </div>
+    <div id="how" class="hidden">
+      <p><b>Máy tính:</b> WASD di chuyển, Shift chạy, kéo chuột xoay camera, E tương tác, Tab mở quản lý.</p>
+      <p><b>Điện thoại:</b> joystick bên trái, nút Dùng/Chạy bên phải, vuốt màn hình để xoay camera.</p>
+      <p>Hoàn thành nhiệm vụ cốt truyện, mở ca bán hàng, phục vụ khách, giữ kho và tiền mặt khỏe mạnh. Lựa chọn của mày sẽ để lại hậu quả.</p>
+    </div>
+    <p class="build-note">First Playable 3D trên trình duyệt · Chương 1–3 rút gọn · Tự lưu trên máy này</p>
+  </div>
+</main>
+
+<div id="loading"><div class="loader-seal">炭</div><p>Đang nhóm than SUMI…</p></div>
+<div id="fatal" class="hidden"></div>
+
+<script>
+window.addEventListener('error',function(e){
+  var f=document.getElementById('fatal');
+  if(f){f.classList.remove('hidden');f.textContent='Game gặp lỗi khi khởi động: '+(e.message||'không rõ lỗi')+'. Hãy tải lại trang; nếu vẫn lỗi, báo lại đúng dòng chữ này.';}
+  var l=document.getElementById('loading'); if(l)l.classList.add('hidden');
+});
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
